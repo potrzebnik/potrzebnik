@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Implement Figma View'
+  short_description: 'Scrape paired Figma frames and build responsive UI'
+  default_prompt: 'Use $implement-figma-view to build a frontend-only responsive view from desktop and mobile Figma frames.'

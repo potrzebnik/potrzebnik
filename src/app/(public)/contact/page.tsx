@@ -1,3 +1,5 @@
+import { ContactPageView } from '@/components/sections/ContactPageView';
+
 export default function ContactPage() {
-  return <div>Contact Page</div>;
+  return <ContactPageView />;
 }
