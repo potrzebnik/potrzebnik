@@ -7,17 +7,22 @@ import RepoFile from '../../../components/RepoFile.astro';
 
 ## What lives under `.claude/`
 
-<RepoFile path=".claude" /> holds agents, a command, and a skill scoped to this
+<RepoFile path=".claude" /> holds agents and a command scoped to this
 repository, loaded automatically whenever Claude Code runs from the project
 root. This page explains what they're for and when to reach for them; the [Agent
 & skill index](/potrzebnik/agents/index-generated/) lists what's defined right
 now.
 
+Skills live one level up, in <RepoFile path=".agents/skills" />: a shared location several
+agentic tools can read directly, so a `SKILL.md` written once doesn't need copying per tool.
+`.claude/skills` is a symlink to it, kept because Claude Code only looks under `.claude/skills/`.
+Add new skills under `.agents/skills/<name>/SKILL.md`.
+
 ## Reviewer agents
 
 Two agents under <RepoFile path=".claude/agents" /> read a diff and return structured findings.
 Pick the general one for backend, config, or cross-cutting changes, and the frontend-aware one for
-anything under <RepoFile path="src/app" />, <RepoFile path="src/components" />, Storybook stories, or the design-token file <RepoFile path="src/app/globals.css" />, where it enforces conventions distilled from past PR review history.
+anything under <RepoFile path="src/app" />, <RepoFile path="src/components" />, Storybook stories, or the design-token file <RepoFile path="src/app/theme.css" />, where it enforces conventions distilled from past PR review history.
 
 Only frontend-reviewer is read-only by construction: its frontmatter pins `tools: Read, Grep,
 Glob, Bash`, so it cannot edit. code-reviewer declares no `tools` key and therefore inherits the
@@ -41,13 +46,13 @@ Review the current branch: code-reviewer for backend files, frontend-reviewer fo
 Both agents emit findings as severity-ranked YAML (blocker / major / nit), each with a file,
 lines, rationale, and a fix proposal.
 
-## The `mentor-review` command
+## The `mentor-review` skill
 
-<RepoFile path=".claude/commands/mentor-review.md" /> orchestrates both reviewer
-agents in parallel against `git diff main...HEAD` plus uncommitted changes, then
-presents each finding as a teaching card: concept, why it matters, impact, the
-offending code, the fix, and references. Reach for it before opening a pull
-request, not as a replacement for a human reviewer.
+<RepoFile path=".agents/skills/mentor-review/SKILL.md" /> orchestrates both
+reviewer agents in parallel against `git diff main...HEAD` plus uncommitted
+changes, then presents each finding as a teaching card: concept, why it matters,
+impact, the offending code, the fix, and references. Reach for it before opening
+a pull request, not as a replacement for a human reviewer.
 
 Two modes:
 
@@ -60,12 +65,40 @@ afterward.
 
 ## The architecture-regeneration skill
 
-<RepoFile path=".claude/skills/regenerate-architecture-page" /> rewrites the
+<RepoFile path=".agents/skills/regenerate-architecture-page" /> rewrites the
 [Architecture](/potrzebnik/architecture/) page and its diagram from the current
 shape of the repository. Run it by hand whenever a change reshapes the codebase
 enough that the diagram or its prose would go stale; it is deliberately not
 wired into the docs build, so the resulting diff lands in the same pull request
 as the change that prompted it.
+
+## The PR skill
+
+<RepoFile path=".agents/skills/open-pr" /> turns the current branch into a draft
+pull request. Invoke it by hand with `/open-pr`; the agent never fires it on its
+own. It reads the commits since `main`, fills every section of the
+<RepoFile path=".agents/skills/open-pr/PULL_REQUEST_TEMPLATE.md" /> beside it
+from them, shows you the body, and only then pushes and creates the draft with
+`gh`. Anything it cannot know from the branch - the commands you ran, what you
+checked by hand - it leaves as a `TODO:`; anything it guessed from the diff it
+tags `(inferred)`. Both are listed in its report; promoting the draft to ready
+is yours to do after resolving them.
+
+## The documentation skills
+
+Two skills keep the prose in this repository honest, and they divide the work between them.
+
+<RepoFile path=".agents/skills/writing-for-agents" /> is the reference for _how_
+to write anything an agent consumes — a skill, an agent definition, `CLAUDE.md`,
+a docs page. Read it before adding or editing one of those.
+<RepoFile path=".agents/skills/audit-docs" /> is the check on whether what is
+already written is still _true_: it takes the checkable claims out of the prose,
+settles each one against the repository, fixes what has objectively drifted and
+brings the rest to you before touching it.
+
+They deliberately skip what the build already guards. A `<RepoFile>` path that does not exist throws
+during the docs build, and a broken link between pages fails link validation, so neither is worth an
+audit pass.
 
 ## Adding a new agent
 

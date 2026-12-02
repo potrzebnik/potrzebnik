@@ -1,5 +1,10 @@
-import { PublicHeader } from '@/components/features/public-header';
-import { PublicFooter } from '@/components/features/public-footer';
+import { ConstructionBanner } from '@/components/features/ConstructionBanner';
+import { PublicHeader } from '@/components/features/PublicHeader';
+import { PublicFooter } from '@/components/features/PublicFooter';
+import {
+  FeedbackActivationScript,
+  PageFeedback,
+} from '@/components/features/PageFeedback';
 
 export default function PublicLayout({
   children,
@@ -8,9 +13,12 @@ export default function PublicLayout({
 }) {
   return (
     <>
+      <FeedbackActivationScript />
       <PublicHeader />
+      <ConstructionBanner />
       <main>{children}</main>
       <PublicFooter />
+      <PageFeedback />
     </>
   );
 }

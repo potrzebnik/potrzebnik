@@ -14,36 +14,58 @@ markup, not in a sibling stylesheet. Tailwind v4 is wired in through the PostCSS
 ## Design tokens, not raw colours
 
 Every colour used in a component must resolve through a design token, never a literal `#hex`,
-`rgb()`, or `oklch()` value written inline. Tokens are declared once in <RepoFile path="src/app/globals.css" /> under the `@theme inline` block, which
-maps each `--color-*` custom property to a CSS variable such as `--background`
-or `--header-bg`. The same block also declares the non-colour tokens:
-`--font-sans`, `--font-mono`, and the `--radius-*` scale. Add a new colour by
-declaring the variable there, then reference it with the matching Tailwind
-utility (for example `bg-header-bg`), never by pasting the raw value into a
-component.
+`rgb()`, or `oklch()` value written inline. Tokens live in <RepoFile path="src/app/theme.css" />,
+which holds nothing else: the whole `@theme inline` block and the whole `:root`
+block. <RepoFile path="src/app/globals.css" /> is plumbing only — the three
+`@import`s (`tailwindcss`, `tw-animate-css`, `./theme.css`), the
+`benefits-marquee` keyframes, and the `@layer base` reset. Adding or renaming a
+token is a `theme.css` edit; adding a global rule or an animation is a
+`globals.css` edit.
 
-That split matters for where a literal is allowed to live. The token
-definitions under `:root` in <RepoFile path="src/app/globals.css" /> are the one
-legitimate home for a raw value, and several of them are plain hex today
-(`--overlay-yellow: #f6d94f`, `--help-section-btn-bg: #f6d94f`). What is out of
-bounds is a literal on a colour _property_ anywhere else.
+`theme.css` has two halves. The `@theme inline` block maps each Tailwind token
+to a CSS variable: a `--color-*` entry pointing at the `--header-bg` variable is
+what makes `bg-header-bg` exist. A colour class with no matching `--color-*` entry, such as
+`bg-muted`, renders nothing, so ESLint reports it through `potrzebnik/no-untokenized-tailwind`. It
+also declares the non-colour tokens `--font-sans`, `--font-mono`, the `--radius-*` scale, and any
+named sizing token (`--height-*`, `--width-*`, `--max-width-*`, …) promoted from a repeated
+arbitrary value — `--height-section-image-lg: var(--section-image-height-lg)` is what makes
+`h-section-image-lg` exist, the same way a colour token does. The `:root` block below holds the
+variables themselves, and those divide into **base tokens** (`--background`, `--foreground-strong`,
+`--brand-yellow`, `--border-strong`) and **section tokens** (`--header-*`, `--construction-banner-*`,
+`--footer-*`, `--hero-*`, `--management-support-*`, `--org-signup-*`, `--help-section-*`,
+`--benefits-strip-*`, `--page-feedback-*`, `--overlay-*`, `--image-frame-*`).
 
-<RepoFile path=".stylelintrc.json" /> enforces that mechanically, though more
-narrowly than the rule of thumb suggests:
+That division is where a literal is allowed to live: only in a base token, only
+in `theme.css`. Section tokens alias one
+(`--header-cta: var(--brand-yellow-strong)`), components reference the matching
+Tailwind utility (`bg-header-cta`), and no other CSS file declares a colour at
+all. A section needing a shade nobody has named yet adds the base token first,
+then aliases it.
 
+<RepoFile path=".stylelintrc.json" /> enforces that mechanically, through two
+`overrides` keyed on file path:
+
+- Every file matching `**/*.css` rejects a literal in any custom property
+  (`/^--/`). This is what keeps values out of `globals.css`, and out of CSS
+  files that do not exist yet — it is scoped by path, not by a list of token
+  name prefixes that a new section would sidestep.
+- <RepoFile path="src/app/theme.css" /> replaces that entry with a narrower one:
+  literals are allowed, but not on a custom property matching the section
+  prefixes above. Because an override replaces a rule's settings rather than
+  merging them, base tokens in that one file are the only place a value passes.
 - `selector-class-pattern` rejects any hand-written CSS class name that is not the `.dark` theming
   hook, catching BEM-style classes before they land.
-- `declaration-property-value-disallowed-list` rejects values starting with `#`
-  or `rgb`, plus numeric-leading `oklch(` (the pattern is `^oklch\(\s*[\d.]`,
-  so `oklch(var(--x))` passes), on a fixed list of nine enumerated properties:
-  `background`, `background-color`, `color`, `border`, `border-color`,
-  `border-top-color`, `border-bottom-color`, `outline`, and `outline-color`. It
-  is a fixed list, not a `border*`/`outline*` wildcard: `border-left-color`,
-  for instance, is not covered. It also does not apply to custom properties, so
-  the token definitions above pass cleanly.
+- The colour-_property_ check applies everywhere and is unchanged: values
+  starting with `#` or `rgb`, plus numeric-leading `oklch(` (the pattern is
+  `^oklch\(\s*[\d.]`, so `oklch(var(--x))` passes), on a fixed list of nine
+  enumerated properties: `background`, `background-color`, `color`, `border`,
+  `border-color`, `border-top-color`, `border-bottom-color`, `outline`, and
+  `outline-color`. It is a fixed list, not a `border*`/`outline*` wildcard:
+  `border-left-color`, for instance, is not covered.
 
 Run `pnpm lint:css` to check `src/**/*.css` locally; the same command runs in CI. In practice that
-is a single file: <RepoFile path="src/app/globals.css" /> is the only CSS file under `src/`.
+is two files: <RepoFile path="src/app/theme.css" /> and <RepoFile path="src/app/globals.css" /> are
+the only CSS under `src/`.
 
 ## Arbitrary Tailwind values
 
@@ -63,6 +85,19 @@ new count explicitly:
 ```bash
 pnpm check:duplicate-values:update-baseline
 ```
+
+Some components are decorative shape collages — <RepoFile
+path="src/components/shared/ImageOverlay.tsx" /> and <RepoFile
+path="src/components/sections/OrgSignupCollage.tsx" /> position absolutely-placed panels and a
+clip-path corner with `top`/`left`/`height`/`width` percentages that describe one shape's spot in
+that component's own composition. Two shapes coincidentally sharing a height is not duplication in
+the token sense — naming it would imply a relationship between the shapes that doesn't exist. Both
+files are listed in `EXEMPT_FILES` in the script and excluded from the tally entirely, so their
+percentages never reach the baseline. The exemption is scoped to the collage file, not its parent
+section — <RepoFile path="src/components/sections/OrgSignupSection.tsx" /> only renders
+`OrgSignupCollage` inside a wrapper, and its own spacing and sizing values are tracked like anywhere
+else. A new decorative-collage component earns the same exemption, kept to its own file; anything
+else repeated 3+ times should become a named token instead.
 
 ## UI primitives vs feature composites
 
@@ -90,10 +125,9 @@ settings, instead of hand-authoring a component under `ui/`.
 ## Images always go through `next/image`
 
 Route every image through `next/image`: never a raw `<img>` tag and never a CSS `url(/…)` background
-reference. The two components that currently render images, <RepoFile
+reference. Every component that renders an image, such as <RepoFile
 path="src/components/shared/HelpCard.tsx" /> and <RepoFile
-path="src/components/shared/SectionTemplate.tsx" />, both import `Image` from `next/image` for this
-reason.
+path="src/components/sections/HeroSection.tsx" />, imports `Image` from `next/image` for this reason.
 
 The reason is the published gallery. Stories reference assets root-absolutely (`/children.jpg`),
 which is correct for the application but resolves against the site origin, not against

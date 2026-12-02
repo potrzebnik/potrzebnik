@@ -1,13 +1,19 @@
-import { Button } from '@/components/ui/button';
-const { NEXT_PUBLIC_BASE_URL = 'http://localhost:3000' } = process.env;
+import HeroSection from '@/components/sections/HeroSection';
+import ManagementSupportSection from '@/components/sections/ManagementSupportSection';
+import StepsSection from '@/components/sections/StepsSection';
+import OrgSignupSection from '@/components/sections/OrgSignupSection';
+import BenefitsStripSection from '@/components/sections/BenefitsStripSection';
+import WhyWorthSection from '@/components/sections/WhyWorthSection/WhyWorthSection';
 
-export default async function HomePage() {
+export default function HomePage() {
   return (
-    <div>
-      <main>
-        <h1>Welcome to Potrzebnik</h1>
-        <Button>Click me</Button>
-      </main>
-    </div>
+    <>
+      <HeroSection />
+      <ManagementSupportSection />
+      <WhyWorthSection />
+      <StepsSection />
+      <OrgSignupSection />
+      <BenefitsStripSection />
+    </>
   );
 }
