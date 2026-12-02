@@ -14,4 +14,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  globals: {
+    viewport: { value: '1280-800' },
+  },
+};
+
+export const Mobile: Story = {
+  globals: {
+    viewport: { value: '390-844' },
+  },
+};

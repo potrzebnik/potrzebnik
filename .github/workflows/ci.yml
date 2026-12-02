@@ -58,7 +58,8 @@ jobs:
 
   storybook:
     name: Storybook component + a11y tests
-    runs-on: ubuntu-latest
+    # Keep browser installation on an OS supported by the locked Playwright version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
