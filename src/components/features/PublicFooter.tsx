@@ -7,16 +7,16 @@ export function PublicFooter() {
   return (
     <footer className="text-footer-fg before:border-footer-border after:border-footer-border [&_a:focus-visible]:outline-footer-border before:m-0 before:block before:border-t before:content-none after:m-0 after:mt-3.75 after:block after:border-t after:content-none lg:before:content-[''] lg:after:content-[''] [&_a]:text-inherit [&_a]:no-underline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2">
       <div className="border-footer-border bg-footer-bg flex flex-col items-start gap-17.5 border-t border-b px-5 py-12.5 lg:grid lg:min-h-71.25 lg:grid-cols-[1fr_255px_255px] lg:items-start lg:gap-12.5 lg:border lg:border-t-0 lg:px-26.25 lg:py-8.75 lg:pb-15">
-        <BrandMark className="min-h-7.5 justify-center self-stretch lg:min-h-0 lg:justify-start" />
+        <BrandMark className="min-h-7.5 justify-center self-stretch lg:min-h-0 lg:justify-start max-lg:[&>span:last-child]:text-lg/6.75" />
 
         <div className="flex w-full max-w-80 flex-col gap-17.5 lg:w-48.75 lg:max-w-none lg:gap-7.5 lg:justify-self-center">
           <div className="flex flex-col justify-center gap-3.75 lg:gap-6.25">
-            <h2 className="text-xl leading-normal font-medium">
+            <h2 className="text-lg leading-normal font-medium lg:text-xl">
               Skontaktuj się z nami
             </h2>
             <Link
               href="mailto:potrzebnik@mail.com"
-              className="inline-flex items-center gap-2.5 text-[15px] leading-normal font-normal hover:underline"
+              className="inline-flex items-center gap-2.5 text-base leading-normal font-normal hover:underline lg:text-[15px]"
             >
               <Mail aria-hidden="true" />
               <span>potrzebnik@mail.com</span>
@@ -24,7 +24,9 @@ export function PublicFooter() {
           </div>
 
           <div className="flex flex-col justify-center gap-2.5 lg:gap-6.25">
-            <h2 className="text-xl leading-normal font-medium">Obserwuj nas</h2>
+            <h2 className="text-lg leading-normal font-medium lg:text-xl">
+              Obserwuj nas
+            </h2>
             <div className="flex items-center gap-7.5">
               <Link
                 href="https://www.linkedin.com"
