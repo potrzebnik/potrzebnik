@@ -9,6 +9,11 @@ export const viewportOptions = {
     type: 'mobile',
     styles: { width: '390px', height: '844px' },
   },
+  '600-1024': {
+    name: 'Tablet 600x1024',
+    type: 'tablet',
+    styles: { width: '600px', height: '1024px' },
+  },
   '768-1024': {
     name: 'Tablet 768x1024',
     type: 'tablet',

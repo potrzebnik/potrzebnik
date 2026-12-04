@@ -47,6 +47,10 @@ export const Mobile: Story = {
   globals: { viewport: { value: '390-844' } },
 };
 
+export const SmallTablet: Story = {
+  globals: { viewport: { value: '600-1024' } },
+};
+
 export const Tablet: Story = {
   globals: { viewport: { value: '768-1024' } },
 };
