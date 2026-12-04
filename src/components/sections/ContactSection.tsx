@@ -108,7 +108,7 @@ export function ContactSection({ className }: { className?: string }) {
                 fill
                 priority
                 sizes="(min-width: 1440px) 777px, (min-width: 1024px) calc(61vw - 101px), calc(114vw - 46px)"
-                className="object-fill"
+                className="object-cover object-top"
               />
             </div>
           </div>
