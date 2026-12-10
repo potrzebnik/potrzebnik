@@ -74,6 +74,11 @@
   --color-page-feedback-warning: var(--page-feedback-warning);
   --color-page-feedback-danger: var(--page-feedback-danger);
   --color-page-feedback-danger-fg: var(--page-feedback-danger-fg);
+  --color-contact-section-panel: var(--contact-section-panel);
+  --color-contact-section-panel-mobile: var(--contact-section-panel-mobile);
+  --color-contact-section-border: var(--contact-section-border);
+  --color-contact-section-fg: var(--contact-section-fg);
+  --color-contact-section-fg-desktop: var(--contact-section-fg-desktop);
   --animate-benefits-marquee: benefits-marquee 64s linear infinite;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -82,6 +87,15 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --radius-contact-section-card: 0.75rem;
+  --spacing-contact-section-photo-width: calc(100% / 0.881);
+  --spacing-contact-section-photo-height: calc(100% / 0.702);
+  --spacing-contact-section-photo-left: calc(-100% * 0.043 / 0.881);
+  --spacing-contact-section-photo-top: calc(-100% * 0.107 / 0.702);
+  --spacing-contact-section-photo-width-desktop: calc(100% / 0.585);
+  --spacing-contact-section-photo-height-desktop: calc(100% / 0.905);
+  --spacing-contact-section-photo-left-desktop: calc(-100% * 0.286 / 0.585);
+  --spacing-contact-section-photo-top-desktop: calc(-100% * 0.048 / 0.905);
   --max-width-header-nav-panel: var(--header-nav-panel-max-width);
   --height-section-image-lg: var(--section-image-height-lg);
   --height-image-frame-inset: var(--image-frame-inset);
@@ -93,6 +107,7 @@
   --background: #fff;
   --foreground: #0a0a0a;
   --foreground-strong: #000;
+  --foreground-ink: #030712;
   --foreground-muted: #404040;
   --icon-muted: #525252;
   --card: #fff;
@@ -200,6 +215,11 @@
   --page-feedback-warning: var(--brand-yellow);
   --page-feedback-danger: var(--destructive);
   --page-feedback-danger-fg: var(--destructive-foreground);
+  --contact-section-panel: var(--brand-blue-pale);
+  --contact-section-panel-mobile: var(--accent-blue);
+  --contact-section-border: var(--foreground-strong);
+  --contact-section-fg: var(--foreground-strong);
+  --contact-section-fg-desktop: var(--foreground-ink);
 
   /* Carousel pagination dots: inactive grey, hover darkens, active is the
    wide pill marking the current slide. */
