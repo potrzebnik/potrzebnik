@@ -78,8 +78,9 @@ push to `main`:
 
 - **Quality**: one `pnpm check` step — the same gates the pre-push hook runs —
   then `pnpm build` and unit tests.
-- **Storybook**: installs Playwright Chromium and runs `pnpm test:storybook`
-  (component plus a11y tests).
+- **Storybook**: runs on pinned Ubuntu 24.04 to keep browser installation compatible with the
+  locked Playwright version, installs Chromium, and runs `pnpm test:storybook` (component plus
+  a11y tests).
 - **Integration**: `pnpm test:integration`, against Testcontainers Postgres.
 
 <RepoFile path=".github/workflows/docs.yml" /> adds two more. **Build docs
