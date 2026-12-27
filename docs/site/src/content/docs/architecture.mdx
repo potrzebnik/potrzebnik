@@ -111,8 +111,8 @@ rather than as a separate app: it observes the same code, it does not fork it.
 - <RepoFile path="src/write/domain/shared" />: the shared branded-id and `Brand`
   helpers.
 
-It is pure TypeScript with no imports outside itself, and nothing in `src/app`,
-`src/lib` or `src/db` calls it yet; it is the shape the write side is being
+It is pure TypeScript with no imports outside itself. `src/db` and `src/lib`
+import its types, but nothing calls its classes yet; it is the shape the write side is being
 built toward, not a layer requests currently pass through. The diagram draws it
 as a dashed box for that reason.
 
@@ -123,19 +123,25 @@ rules.
 
 ## Data layer
 
-Three modules make up the data layer:
+Four modules make up the data layer:
 
 - <RepoFile path="src/db/index.ts" />: the Drizzle client.
 - <RepoFile path="src/db/schema" />: the table definitions.
 - <RepoFile path="src/db/resolve-database-url.ts" />: the single source for the
   connection URL, shared by the runtime and by
   <RepoFile path="drizzle.config.ts" />.
+- <RepoFile path="src/db/queries" />: read queries. Reads go straight from the
+  Drizzle schema to the UI, without passing through the domain model. A query
+  takes the database as a parameter, so importing it needs no connection.
 
 See the [Database](/potrzebnik/database/) page for how to add a migration.
 
 Very little reaches it so far. The only non-auth route handler is <RepoFile path="src/app/api/orgs/route.ts" />, which still returns an in-memory
 fixture, and no server component under <RepoFile path="src/app" /> imports the
-client. Today the real database traffic is Better Auth's own tables plus the
+client. <RepoFile path="src/components/sections/HelpSection.tsx" /> renders what
+
+<RepoFile path="src/db/queries/list-active-needs.ts" /> returns, but no page
+mounts it. Today the real database traffic is Better Auth's own tables plus the
 integration tests, and it all flows through <RepoFile path="src/lib/auth.ts" />.
 The diagram draws that as the one solid path to Postgres; the dashed arrow from
 the component layer is the intended path, not a description of current call
@@ -150,7 +156,8 @@ Three directories exist outside the layers above.
 - the Better Auth server instance and its configuration
   (<RepoFile path="src/lib/auth.ts" />, <RepoFile path="src/lib/auth-config.ts" />),
 - the browser auth client (<RepoFile path="src/lib/auth-client.ts" />),
-- shared constants and helpers.
+- shared constants and helpers, among them the rules that derive a need's badges
+  (<RepoFile path="src/lib/need-badges.ts" />).
 
 It is also the only module that imports the
 Drizzle client, which makes `src/app/api/auth/[...all]/route.ts` →
