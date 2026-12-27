@@ -168,6 +168,34 @@ The snippets above are reference usage, not a tour of existing screens. The `aut
 by <RepoFile path="src/lib/auth-client.ts" /> has no callers today: nothing under `src/app` or
 `src/components` calls `signIn`, `signOut`, or `useSession`. Sign-in UI still has to be built.
 
+## Blocking users
+
+The Better Auth [admin plugin](https://better-auth.com/docs/plugins/admin) handles blocking, which
+it calls banning. Blocking an account deletes its sessions, and every later sign-in attempt, by
+password or Google, is refused with the `BANNED_USER` error code. An optional `banExpiresIn` (in
+seconds) lifts the block by itself; without it the block lasts until someone unblocks the account.
+
+Only a user whose `role` is `admin` may block. The first admin is set directly in the database,
+for example through `pnpm run db:studio` or:
+
+```sql
+UPDATE "user" SET role = 'admin' WHERE email = 'someone@example.com';
+```
+
+There is no admin screen; a signed-in admin calls the client, with the target's `user.id`:
+
+```ts
+await authClient.admin.banUser({ userId, banReason: 'spam' });
+await authClient.admin.unbanUser({ userId });
+```
+
+<RepoFile path="src/lib/auth-permissions.ts" /> limits the `admin` role to
+blocking and revoking sessions. The plugin's other endpoints, such as
+impersonating or deleting a user, answer 403.
+
+Block through the endpoint rather than by editing `banned` in the database: the flag is only
+checked when a session is created, so a hand-edited block leaves existing sessions working.
+
 ## Route protection is not wired up yet
 
 **Known gap: no route in this app is gated.** The auth endpoints work and sessions are issued and
