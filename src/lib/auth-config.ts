@@ -1,5 +1,6 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { admin } from 'better-auth/plugins';
 import type { GoogleOptions } from 'better-auth/social-providers';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
@@ -9,6 +10,7 @@ import {
   createVerificationEmail,
   type EmailSender,
 } from './emails';
+import { adminPluginAccess } from './auth-permissions';
 
 /**
  * Drizzle database instance used by the Better Auth adapter.
@@ -89,7 +91,8 @@ function createGoogleAuthOptions(google?: GoogleOptions): GoogleAuthOptions {
  * Email/password auth is always enabled. When an email sender is provided, the
  * auth flow also requires email verification and sends verification/reset
  * messages through it. Google auth is added only when its provider
- * configuration is provided.
+ * configuration is provided. The admin plugin lets an `admin` user block
+ * accounts, and refuses new sessions for blocked ones.
  */
 export function createAuth({
   database,
@@ -106,5 +109,6 @@ export function createAuth({
     }),
     ...createEmailAuthOptions(emailSender),
     ...createGoogleAuthOptions(google),
+    plugins: [admin(adminPluginAccess)],
   });
 }

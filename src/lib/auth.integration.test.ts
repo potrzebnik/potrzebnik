@@ -9,6 +9,7 @@ import {
   createGoogleSignInRequestBody,
   TEST_GOOGLE_USER,
 } from '@/test/auth-integration/google';
+import { AUTH_TEST_ENV } from '@/test/auth-integration/env';
 import { createAuthIntegrationHarness } from '@/test/auth-integration/harness';
 import type { AuthEmailMessage, EmailSender } from './emails';
 
@@ -73,6 +74,44 @@ function signInWithEmail(auth: AuthHandler) {
     createJsonPostRequest('/api/auth/sign-in/email', {
       email: TEST_CREDENTIAL_USER.email,
       password: TEST_CREDENTIAL_USER.password,
+    }),
+  );
+}
+
+async function signUpAndSignIn(
+  auth: AuthHandler,
+  { name, email }: { name: string; email: string },
+) {
+  const response = await auth.handler(
+    createJsonPostRequest('/api/auth/sign-up/email', {
+      name,
+      email,
+      password: TEST_CREDENTIAL_USER.password,
+    }),
+  );
+  const { user } = await response.json();
+
+  return {
+    userId: user.id as string,
+    cookies: convertSetCookieToCookie(new Headers(response.headers)),
+  };
+}
+
+function postAsSession(
+  auth: AuthHandler,
+  cookies: Headers,
+  pathname: string,
+  body: unknown,
+) {
+  const headers = new Headers(cookies);
+  headers.set('content-type', 'application/json');
+  headers.set('origin', AUTH_TEST_ENV.BETTER_AUTH_URL);
+
+  return auth.handler(
+    createAuthRequest(pathname, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
     }),
   );
 }
@@ -357,5 +396,82 @@ describe('auth integration', () => {
         token: signInData.token,
       },
     });
+  });
+
+  it('ends the sessions of a blocked user and rejects sign-in until unblocked', async () => {
+    const auth = harness.createTestAuth();
+    const administrator = await signUpAndSignIn(auth, {
+      name: 'Admin',
+      email: 'admin@example.com',
+    });
+    await harness.pool.query(`UPDATE "user" SET role = 'admin' WHERE id = $1`, [
+      administrator.userId,
+    ]);
+    const target = await signUpAndSignIn(auth, TEST_CREDENTIAL_USER);
+    await signInWithGoogle(auth);
+    const googleUser = await harness.pool.query<{ id: string }>(
+      'SELECT id FROM "user" WHERE email = $1',
+      [TEST_GOOGLE_USER.email],
+    );
+
+    for (const userId of [target.userId, googleUser.rows[0].id]) {
+      const banResponse = await postAsSession(
+        auth,
+        administrator.cookies,
+        '/api/auth/admin/ban-user',
+        { userId },
+      );
+      expect(banResponse.status).toBe(200);
+    }
+
+    const remainingSessions = await harness.pool.query<{ user_id: string }>(
+      'SELECT user_id FROM "session"',
+    );
+    const passwordSignIn = await signInWithEmail(auth);
+    const googleSignIn = await signInWithGoogle(auth);
+
+    expect(remainingSessions.rows).toEqual([{ user_id: administrator.userId }]);
+    expect(passwordSignIn.status).toBe(403);
+    await expect(passwordSignIn.json()).resolves.toMatchObject({
+      code: 'BANNED_USER',
+    });
+    expect(googleSignIn.response.status).toBe(403);
+
+    await postAsSession(
+      auth,
+      administrator.cookies,
+      '/api/auth/admin/unban-user',
+      { userId: target.userId },
+    );
+
+    expect((await signInWithEmail(auth)).status).toBe(200);
+  });
+
+  it('lets only admins block, and gives admins no other user powers', async () => {
+    const auth = harness.createTestAuth();
+    const administrator = await signUpAndSignIn(auth, {
+      name: 'Admin',
+      email: 'admin@example.com',
+    });
+    const target = await signUpAndSignIn(auth, TEST_CREDENTIAL_USER);
+
+    const banByRegularUser = await postAsSession(
+      auth,
+      target.cookies,
+      '/api/auth/admin/ban-user',
+      { userId: administrator.userId },
+    );
+    await harness.pool.query(`UPDATE "user" SET role = 'admin' WHERE id = $1`, [
+      administrator.userId,
+    ]);
+    const removeByAdmin = await postAsSession(
+      auth,
+      administrator.cookies,
+      '/api/auth/admin/remove-user',
+      { userId: target.userId },
+    );
+
+    expect(banByRegularUser.status).toBe(403);
+    expect(removeByAdmin.status).toBe(403);
   });
 });
