@@ -1,5 +1,7 @@
 import { relations } from 'drizzle-orm';
-import { integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { date, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+
+import type { NeedPriority } from '@/write/domain/entities/need';
 
 import { address } from './address';
 import { user } from './auth';
@@ -19,6 +21,10 @@ export const need = pgTable('need', {
   beneficiaryName: text('beneficiary_name').notNull(),
   requestedItem: text('requested_item').notNull(),
   photo: text('photo'),
+  priority: text('priority').$type<NeedPriority>().notNull().default('MEDIUM'),
+  // PLN only, so no currency column; minor units keep sums exact.
+  priceInGrosze: integer('price_in_grosze'),
+  deadline: date('deadline'),
   createdAt: timestamp('created_at').notNull(),
   updatedAt: timestamp('updated_at').notNull(),
 });

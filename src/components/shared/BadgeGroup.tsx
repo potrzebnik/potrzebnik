@@ -6,7 +6,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 interface BadgeItem {
-  id: number;
+  id: string;
   label: string;
 }
 

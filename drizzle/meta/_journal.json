@@ -15,6 +15,13 @@
       "when": 1781374056251,
       "tag": "0001_serious_raider",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798391584339,
+      "tag": "0002_lonely_taskmaster",
+      "breakpoints": true
     }
   ]
 }

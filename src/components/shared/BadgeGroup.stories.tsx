@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, screen, userEvent, within } from 'storybook/test';
 
 import BadgeGroup from '@/components/shared/BadgeGroup';
-import { BADGES } from '@/lib/constants';
+import { NEED_BADGES } from '@/lib/need-badges';
 
 const meta = {
   title: 'Shared/BadgeGroup',
@@ -23,25 +23,23 @@ type Story = StoryObj<typeof meta>;
 
 export const SingleBadge: Story = {
   args: {
-    badges: [BADGES.URGENT],
+    badges: [NEED_BADGES.URGENT],
   },
 };
 
 export const MultipleBadges: Story = {
   args: {
-    badges: [BADGES.URGENT, BADGES.NEW, BADGES.ONGOING],
+    badges: [NEED_BADGES.URGENT, NEED_BADGES.NEW, NEED_BADGES.ONGOING],
   },
 };
 
 export const OverflowBadges: Story = {
   args: {
     badges: [
-      BADGES.URGENT,
-      BADGES.EXPIRING,
-      BADGES.NEW,
-      BADGES.ONGOING,
-      BADGES.URGENT,
-      BADGES.EXPIRING,
+      NEED_BADGES.URGENT,
+      NEED_BADGES.EXPIRING,
+      NEED_BADGES.NEW,
+      NEED_BADGES.ONGOING,
     ],
   },
   play: async ({ canvasElement }) => {
@@ -56,9 +54,9 @@ export const OverflowBadges: Story = {
 export const LongLabels: Story = {
   args: {
     badges: [
-      { id: 10, label: 'Bardzo pilna sprawa' },
-      { id: 11, label: 'Wymaga natychmiastowej uwagi' },
-      BADGES.NEW,
+      { id: 'very-urgent', label: 'Bardzo pilna sprawa' },
+      { id: 'attention', label: 'Wymaga natychmiastowej uwagi' },
+      NEED_BADGES.NEW,
     ],
     charLimit: 30,
   },
